@@ -35,7 +35,7 @@
             <input
               id="city-search"
               type="search"
-              placeholder="Search any city…"
+              placeholder="Search city…"
               autocomplete="off"
               role="combobox"
               aria-expanded="false"
@@ -84,6 +84,7 @@
           <div class="updated-meta">
             <span id="local-time" class="local-time">--:--</span>
             <span id="updated-at" class="updated-at"></span>
+            <span id="source-badge" class="source-badge">Loading source…</span>
           </div>
         </div>
 
@@ -184,7 +185,12 @@
     </main>
 
     <footer class="app-footer">
-      <p>Live weather data powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. No API key required.</p>
+      <p>
+        Live weather powered by
+        <a href="https://www.jma.go.jp/" target="_blank" rel="noopener noreferrer">JMA (日本気象庁)</a> for Japan &amp;
+        <a href="https://api.met.no/" target="_blank" rel="noopener noreferrer">MET Norway (Yr.no)</a> worldwide.
+        Search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>. No API key required.
+      </p>
     </footer>
   </div>
 

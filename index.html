@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tell me the weather today — live local weather forecast, plain-English daily summary, hourly timeline, and 7-day outlook.">
+  <title>Weather Today</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='16' fill='%23fbbf24'/><g stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'><line x1='32' y1='6' x2='32' y2='12'/><line x1='32' y1='52' x2='32' y2='58'/><line x1='6' y1='32' x2='12' y2='32'/><line x1='52' y1='32' x2='58' y2='32'/><line x1='13.6' y1='13.6' x2='17.8' y2='17.8'/><line x1='46.2' y1='46.2' x2='50.4' y2='50.4'/><line x1='50.4' y1='13.6' x2='46.2' y2='17.8'/><line x1='17.8' y1='46.2' x2='13.6' y2='50.4'/></g></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="clear-day">
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-orb sky-orb-1"></div>
+    <div class="sky-orb sky-orb-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">☀</span>
+        <div>
+          <span class="brand-name">Weather Today</span>
+          <span class="brand-date" id="today-date">Loading date…</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrapper">
+          <label for="city-search" class="sr-only">Search city</label>
+          <div class="search-input-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="city-search"
+              type="search"
+              placeholder="Search any city…"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="search-results"
+              aria-autocomplete="list"
+            >
+            <button type="button" id="clear-search-btn" class="icon-btn hidden" aria-label="Clear search">✕</button>
+          </div>
+          <ul id="search-results" class="search-dropdown hidden" role="listbox" aria-label="City suggestions"></ul>
+        </div>
+
+        <button type="button" id="locate-btn" class="pill-btn" aria-label="Use my current location" title="Use my current location">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+          </svg>
+          <span class="btn-label">My Location</span>
+        </button>
+
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unit-c" class="unit-btn active" aria-pressed="true">°C</button>
+          <button type="button" id="unit-f" class="unit-btn" aria-pressed="false">°F</button>
+        </div>
+
+        <button type="button" id="refresh-btn" class="icon-pill-btn" aria-label="Refresh weather" title="Refresh weather">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="quick-cities" aria-label="Quick city shortcuts" id="quick-cities"></nav>
+
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <main id="main-content" class="dashboard" aria-live="polite">
+      <!-- Hero Weather Card -->
+      <section class="card hero-card" aria-labelledby="city-heading">
+        <div class="hero-top">
+          <div class="location-meta">
+            <h1 id="city-heading" class="city-name">Loading…</h1>
+            <p id="location-subtitle" class="location-subtitle">Fetching latest forecast</p>
+          </div>
+          <div class="updated-meta">
+            <span id="local-time" class="local-time">--:--</span>
+            <span id="updated-at" class="updated-at"></span>
+          </div>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-temp-cluster">
+            <div id="current-icon" class="hero-icon" aria-hidden="true"></div>
+            <div class="temp-readout">
+              <span id="current-temp" class="current-temp">--°</span>
+              <span id="condition-label" class="condition-label">--</span>
+            </div>
+          </div>
+
+          <div class="hero-range-cluster">
+            <div class="range-stat">
+              <span class="range-label">Feels like</span>
+              <strong id="feels-like">--°</strong>
+            </div>
+            <div class="range-stat">
+              <span class="range-label">Today's High</span>
+              <strong id="today-high">--°</strong>
+            </div>
+            <div class="range-stat">
+              <span class="range-label">Today's Low</span>
+              <strong id="today-low">--°</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <p id="daily-summary" class="daily-summary">Checking today's sky conditions…</p>
+          <div id="advice-chips" class="advice-chips" aria-label="Today's recommendations"></div>
+        </div>
+      </section>
+
+      <!-- Today's Key Metrics -->
+      <section class="metrics-grid" aria-label="Current weather metrics">
+        <article class="card metric-card">
+          <span class="metric-label">Rain Chance</span>
+          <strong id="metric-precip" class="metric-value">--%</strong>
+          <span id="metric-precip-sub" class="metric-sub">Today's max</span>
+        </article>
+
+        <article class="card metric-card">
+          <span class="metric-label">Humidity</span>
+          <strong id="metric-humidity" class="metric-value">--%</strong>
+          <span id="metric-humidity-sub" class="metric-sub">Dew point --°</span>
+        </article>
+
+        <article class="card metric-card">
+          <span class="metric-label">Wind</span>
+          <strong id="metric-wind" class="metric-value">--</strong>
+          <span id="metric-wind-sub" class="metric-sub">Direction --</span>
+        </article>
+
+        <article class="card metric-card">
+          <span class="metric-label">UV Index</span>
+          <strong id="metric-uv" class="metric-value">--</strong>
+          <span id="metric-uv-sub" class="metric-sub">Peak today</span>
+        </article>
+
+        <article class="card metric-card">
+          <span class="metric-label">Pressure</span>
+          <strong id="metric-pressure" class="metric-value">--</strong>
+          <span id="metric-pressure-sub" class="metric-sub">Surface hPa</span>
+        </article>
+
+        <article class="card metric-card daylight-card">
+          <span class="metric-label">Daylight</span>
+          <div class="daylight-times">
+            <span>☀ <strong id="metric-sunrise">--:--</strong></span>
+            <span>☾ <strong id="metric-sunset">--:--</strong></span>
+          </div>
+          <div class="daylight-track" aria-hidden="true">
+            <div id="daylight-progress" class="daylight-fill" style="width: 0%"></div>
+          </div>
+          <span id="metric-daylight-sub" class="metric-sub">--</span>
+        </article>
+      </section>
+
+      <!-- Today's Hourly Forecast -->
+      <section class="card hourly-card" aria-labelledby="hourly-heading">
+        <div class="section-header">
+          <h2 id="hourly-heading">Today, Hour by Hour</h2>
+          <span class="section-note" id="hourly-note">Next 24 hours</span>
+        </div>
+        <div id="hourly-chart" class="hourly-chart" aria-hidden="true"></div>
+        <div id="hourly-list" class="hourly-list" tabindex="0" aria-label="Hourly weather forecast"></div>
+      </section>
+
+      <!-- 7-Day Outlook -->
+      <section class="card weekly-card" aria-labelledby="weekly-heading">
+        <div class="section-header">
+          <h2 id="weekly-heading">7-Day Outlook</h2>
+          <span class="section-note">Daily high &amp; low</span>
+        </div>
+        <ul id="weekly-list" class="weekly-list"></ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Live weather data powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. No API key required.</p>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
